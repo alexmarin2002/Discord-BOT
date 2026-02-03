@@ -1,0 +1,152 @@
+const { Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder } = require('discord.js');
+
+const ownerid = 'CIxFtyt6uw';
+const sellerkey = '68ad420d15bb368e6ad2b86cfbf7908b';
+const type = 'add';
+const format = 'JSON';
+const mask = 'EXODUS-******-******-******-******-******';
+const level = '';
+const amount = '1';
+const owner = 'mrrobot1259';
+const character = '1';
+// Initialize the client
+const client = new Client({
+    intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent
+    ]
+});
+
+const requestOptions = {
+    method: 'GET',
+    redirect: 'follow'
+};
+
+// Define the commands
+const commands = [
+    new SlashCommandBuilder().setName('ping').setDescription('pong'),
+    new SlashCommandBuilder().setName('mrrobot').setDescription('Mr. Robot is the best'),
+    new SlashCommandBuilder().setName('walter').setDescription('Walter is the best'),
+    new SlashCommandBuilder().setName('crosshair').setDescription('crosshair'),
+    new SlashCommandBuilder().setName('exodus').setDescription('Exodus'),
+    new SlashCommandBuilder().setName('notify').setDescription('Notification functionality'),
+    new SlashCommandBuilder()
+        .setName('text')
+           .setDescription('Provide a expiry date')
+        .addStringOption(option =>
+            option.setName('expiry')
+            .setDescription('Provide user Name')
+            .setRequired(true))
+          .addStringOption(option =>
+            option.setName('note')
+                .setDescription('Enter User Name')
+                .setRequired(true)),
+    new SlashCommandBuilder().setName('settings').setDescription('Optimal Settings'),
+    new SlashCommandBuilder().setName('valorant').setDescription('Optimal Valorant Settings'),
+    new SlashCommandBuilder().setName('problem').setDescription('Provides solutions to common problems')
+];
+
+// Initialize the REST client with your bot token for API requests
+const rest = new REST({ version: '10' }).setToken('MTI1OTQzNzUzMDEzNTI2NTM0MA.GT5wM6.NdbrVVg7RlNlfH-I3uJ4d9GlMo6OX8G6Kv7ERA');
+// Define command handlers
+const commandHandlers = {
+    'ping': async (interaction) => await interaction.reply('pong'),
+    'mrrobot': async (interaction) => {
+        await interaction.reply('Mr. Robot is an exceptional individual...');
+    },
+    'walter': async (interaction) => {
+        await interaction.reply("Walter's kindness and dedication inspire...");
+    },
+    'exodus': async (interaction) => {
+        await interaction.reply('Exodus Community fosters unity and support...');
+    },
+    'notify': async (interaction) => {
+        await interaction.reply('Notification functionality is currently unavailable.');
+    },
+    'text': async (interaction) => {
+        const expiry = interaction.options.getString('expiry');
+        const note = interaction.options.getString('note');
+
+
+        const url = `https://keyauth.win/api/seller/?sellerkey=${sellerkey}&type=${type}&format=${format}&expiry=${expiry}&mask=${mask}&level=${level}&amount=${amount}&owner=${owner}&character=${character}&note=${note}`;
+        try {
+            const response = await fetch(url, requestOptions);
+            const result = await response.json();
+            await interaction.reply(`You can find the download of the Trigger in <#1320143867017953371>, go here, download the zip, and extract the folder with your GPU model on it. You can find further instructions in the READ_ME_INSTRUCTION.txt file found in the folder. This is your key: ${result.key}`);
+        } catch (error) {
+            console.error('Error fetching API:', error);
+            await interaction.reply('Error fetching API response.');
+        }
+    },
+    'crosshair': async (interaction) => {
+        await interaction.reply('Use this crosshair for better accuracy: 0;s;1;P;u;000000FF;o;1;d;1;0b;0;1b;0;S;s;0.676');
+    },
+    'settings': async (interaction) => {
+        const optimalSettings = `Optimal Settings:
+- Move&Shot: ON
+- Press Button
+- Pixel Range 2
+- No Delay
+- Purple`;
+        await interaction.reply(optimalSettings);
+    },
+    'valorant': async (interaction) => {
+        const optimalSettingsVal = `Optimal Valorant:
+- Fullscreen Windowed
+- Nvidia Reflex: ON+BOOST
+- MSAA x4
+- Anisotropic Filtering x4 or x8`;
+        await interaction.reply(optimalSettingsVal);
+    },
+    'problem': async (interaction) => {
+        const problems = `Solving Problems:
+- 1. Be sure "J" is set up as the secondary shooting button on Valorant...
+- 2. Run the program as Administrator.
+- 3. Redownload the folder with antivirus disabled...
+- 4. Disable Windows color filter...
+- 5. If your triggerbot doesn’t shoot at the head and you have an NVIDIA GPU, set it as the preferred GPU...`;
+        await interaction.reply(problems);
+    }
+};
+
+// Handle bot events
+client.once('ready', async () => {
+    console.log(`Logged in as ${client.user.tag}!`);
+
+    try {
+        console.log('Started refreshing application (/) commands.');
+
+        await rest.put(
+            Routes.applicationCommands(client.user.id),
+            { body: commands }
+        );
+
+        console.log('Successfully reloaded application (/) commands.');
+    } catch (error) {
+        console.error('Error reloading commands:', error);
+    }
+});
+
+// Handle interactions
+client.on('interactionCreate', async interaction => {
+    if (!interaction.isCommand()) return;
+
+    const { commandName } = interaction;
+
+    if (commandHandlers[commandName]) {
+        try {
+            await commandHandlers[commandName](interaction);
+        } catch (error) {
+            console.error(`Error handling command '${commandName}':`, error);
+            await interaction.reply('There was an error while executing this command.');
+        }
+    } else {
+        await interaction.reply('Unknown command.');
+    }
+});
+
+// Login to Discord with your bot token
+client.login('MTI1OTQzNzUzMDEzNTI2NTM0MA.GT5wM6.NdbrVVg7RlNlfH-I3uJ4d9GlMo6OX8G6Kv7ERA').catch(error => {
+    console.error('Failed to log in:', error);
+});
